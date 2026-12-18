@@ -58,6 +58,14 @@ flowchart TD
 
 The network identifier is separate from the VM public IP and identifies the subnet's storage traffic; it is not an outbound routing address.
 
+## Storage authentication and authorization
+
+The VM uses its **system-assigned managed identity** to access ADLS Gen2. In [main.tf](./main.tf), the VM's `identity` block enables the identity, and `azurerm_role_assignment.vm_blob_contributor` grants it **Storage Blob Data Contributor** scoped to `container1`. This Azure RBAC role permits reading, writing, and deleting blobs in the container; the scheduled job does not delete files.
+
+The transfer script ([copy.ps1.tftpl](./copy.ps1.tftpl)) sets `AZCOPY_AUTO_LOGIN_TYPE=MSI` so AzCopy obtains Microsoft Entra tokens using the VM identity. It also requests a token from the VM's Azure Instance Metadata Service to initialize the ADLS directories. No storage account key, SAS token, or stored storage password is needed for these operations; shared-key access is disabled.
+
+Identity and networking are separate checks: the VM's requests must also pass the NSP rule described below. The storage account's own managed identity is separate and is not used by the transfer job. The Windows administrator password is still needed for RDP and is stored in Key Vault and Terraform state as described below.
+
 ## Networking
 
 The VM's public IP is for restricted RDP and internet access; it is **not** the address used to identify storage traffic. The dedicated VM subnet has a Standard Service Endpoint with a separate public-IP network identifier. An enforced Network Security Perimeter (NSP) permits that identifier's `/32` and the storage account is created in `SecuredByPerimeter` mode. This authorizes the subnet, not the VM identity alone: do not place other workloads in this subnet. RBAC still controls data operations. This is not a private endpoint; private endpoint traffic would bypass NSP rules.

@@ -94,7 +94,10 @@ and `backupContainerUrl`. The existing deployment script prints these alongside
 the VM/vault outputs after deployment. Stored data, transactions, replication,
 and egress can incur additional charges.
 
-This storage addition is **template-only** until explicitly deployed.
+The full lab including storage was deployed and verified in
+**MS-XE-CSA-AIA-LZ / RG-SQL** on **2026-12-15**. See the
+[deployment plan](deployment-plan.md) for current connection details and evidence.
+Running the templates elsewhere requires a separate explicit deployment.
 
 ## Prerequisites
 

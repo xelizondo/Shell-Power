@@ -2,7 +2,81 @@
 
 Deployment history and validation evidence for the [SQL VM lab](README.md).
 
-Status: VM lab deployed; storage addition prepared, not deployed.
+Status: Deployed and verified in LZ on 2026-12-15.
+
+## Current LZ deployment
+
+Subscription `MS-XE-CSA-AIA-LZ` (`e446e661-f7b9-4343-b93a-1e719e986bd0`),
+resource group RG-SQL, Canada Central. ARM deployment `sql-vm-lab` Succeeded,
+timestamp `2026-12-15T15:06:17.643534+00:00`. The prior Shared-Services deployment
+was not changed or deleted.
+
+| VM | Public IP | Guest SQL version | Edition |
+| --- | --- | --- | --- |
+| SQL2025 | 20.151.11.78 | 17.0.5005.3 | Enterprise |
+| SQL2022 | 4.205.72.183 | 16.0.4255.1 | Standard |
+| SQL2017 | 40.85.249.21 | 14.0.3485.1 | Developer |
+
+### Post-deployment verification, 2026-12-15
+
+- All three VMs running, Standard_D2alds_v6, Windows_Server Hybrid Benefit.
+  SQL resources and SQL IaaS extensions Succeeded; Enterprise/Standard AHUB,
+  Developer PAYG with free SQL Developer licensing.
+- VM Run Command guest checks passed on all three: requested Windows/SQL
+  versions and editions, running SQL service, Windows-only authentication,
+  2048-MiB maximum SQL memory, F:\SQLData and G:\SQLLog default paths,
+  master/TempDB on F:, and both managed SQL volumes formatted NTFS.
+- Nine StandardSSD_LRS disks verified: 127-GiB OS disks and 64-GiB data/log disks.
+- Storage `sqlbackupgksvzwgp4uhlo`: StorageV2, Standard_RAGRS, Hot, HNS false,
+  anonymous access false, Shared Key true, HTTPS/TLS 1.2, all networks allowed,
+  MicrosoftRouting, Microsoft endpoints enabled, Internet endpoints disabled.
+  Container/blob soft delete and versioning false.
+- Private container `sqlbackups` exists:
+  https://sqlbackupgksvzwgp4uhlo.blob.core.windows.net/sqlbackups
+- Vault `rsv-sql-lab`: Succeeded, GeoRedundant, cross-region restore Disabled;
+  zero protected items.
+- All three shutdown schedules Enabled at 1900, Eastern Standard Time.
+- Vault `kv-sql-gksvzwgp4uhlo`: all three enabled password secrets verified via
+  ARM metadata only; administrator has vault-scoped Key Vault Secrets User.
+  No secret values printed. Data-plane read from this session was denied by
+  the configured firewall (session egress 20.97.10.99 is not the allowed
+  162.207.71.133/32). Firewall was not relaxed.
+- NSG allow rule confirmed for RDP from 162.207.71.133/32 with catch-all inbound
+  deny. RDP login/reachability from the allowed network was not tested here.
+- VMs left running per user request; daily shutdown still applies. No SQL SAS,
+  credentials, backup jobs, or additional Blob data-plane roles were created.
+
+Portal: https://portal.azure.com/#@xavierelizondo.com/resource/subscriptions/e446e661-f7b9-4343-b93a-1e719e986bd0/resourceGroups/RG-SQL/overview
+
+## LZ deployment approved on 2026-12-15
+
+- User selected `MS-XE-CSA-AIA-LZ` (`e446e661-f7b9-4343-b93a-1e719e986bd0`),
+  tenant `132736d4-bb30-4536-a172-f2ed120852ec`, signed in as
+  `admin@xavierelizondo.com`. This is a new lab, not an update to Shared-Services.
+- Full lab including RA-GRS storage is authorized in RG-SQL, Canada Central.
+  Leave all VMs running for testing; keep access restricted to 162.207.71.133/32.
+  No deletions/replacements are authorized.
+- Plan/evidence stays in this lab folder, as requested; no repository-root
+  `.azure` folder is required by these templates or deployment scripts.
+
+### Validation proof, 2026-12-15
+
+- Current Bicep compilation and all 14 offline regression checks passed.
+- All seven resource providers are Registered; RG-SQL does not exist in LZ.
+- Deployment principal has inherited Owner and User Access Administrator.
+  Static vault assignment is Key Vault Secrets User at vault scope only.
+- Node.js runtime check: not applicable (Windows SQL VM infrastructure only).
+- Applicable patching policies target the `patching-managed=staging` tag, absent
+  from this lab; AVD diagnostics policy targets another resource group.
+- Regional quota: total vCPUs 0/66; Daldv6 family 0/65. Six vCPUs fit both.
+- `Deploy-SqlVmLab.ps1 -SubscriptionId e446e661-f7b9-4343-b93a-1e719e986bd0
+  -VaultReaderObjectId 0d665a9d-3090-4aec-8c2a-1d5b4ee09b68` in Validate mode:
+  ARM validation succeeded; What-If Succeeded with 28 Create changes and no
+  Modify/Delete changes. No resources created by validation.
+- Resolved Marketplace versions: SQL2025 17.0.261006, SQL2022 16.0.260610,
+  SQL2017 14.1.250114.
+- Expected vault: kv-sql-gksvzwgp4uhlo; storage: sqlbackupgksvzwgp4uhlo;
+  private container: sqlbackups.
 
 ## Storage addition approved on 2026-10-19
 
